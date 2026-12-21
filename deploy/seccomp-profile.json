@@ -1,0 +1,29 @@
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+  "architectures": [
+    "SCMP_ARCH_X86_64",
+    "SCMP_ARCH_AARCH64"
+  ],
+  "syscalls": [
+    {
+      "names": [
+        "accept", "accept4", "access", "arch_prctl", "brk", "bind", "clone", "clone3",
+        "close", "close_range", "connect", "dup", "dup2", "dup3", "epoll_create",
+        "epoll_create1", "epoll_ctl", "epoll_pwait", "epoll_wait", "eventfd2", "execve",
+        "exit", "exit_group", "faccessat", "faccessat2", "fadvise64", "fcntl", "fstat",
+        "fstatfs", "fsync", "futex", "getcwd", "getdents", "getdents64", "getegid",
+        "geteuid", "getgid", "getpeername", "getpgrp", "getpid", "getppid", "getrandom",
+        "getsockname", "getsockopt", "gettid", "getuid", "ioctl", "listen", "lseek",
+        "lstat", "madvise", "membarrier", "mmap", "mprotect", "munmap", "nanosleep",
+        "newfstatat", "open", "openat", "openat2", "pipe", "pipe2", "poll", "ppoll",
+        "pread64", "prctl", "prlimit64", "pwrite64", "read", "readlink", "readlinkat",
+        "recvfrom", "recvmsg", "rename", "renameat", "renameat2", "rseq", "rt_sigaction",
+        "rt_sigprocmask", "rt_sigreturn", "sched_getaffinity", "sendmsg", "sendto",
+        "set_robust_list", "set_tid_address", "setsockopt", "shutdown", "sigaltstack",
+        "socket", "stat", "statfs", "statx", "tgkill", "timerfd_create", "uname",
+        "unlink", "unlinkat", "wait4", "write", "writev"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    }
+  ]
+}

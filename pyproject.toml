@@ -1,0 +1,16 @@
+[project]
+name = "agent-edr"
+version = "2.0.0"
+description = "Zero-dependency runtime security proxy and MCP JSON-RPC 2.0 firewall for autonomous AI agents."
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true

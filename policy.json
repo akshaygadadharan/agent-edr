@@ -1,0 +1,101 @@
+{
+  "policy_version": "2.0.0",
+  "kill_switch_threshold": 2,
+  "max_tracked_sessions": 10000,
+  "allowed_tools": [
+    "read_file",
+    "shell_exec",
+    "http_fetch",
+    "sql_query"
+  ],
+  "read_file": {
+    "allowed_roots": [
+      "./workspace",
+      "/workspace"
+    ],
+    "blocked_filenames": [
+      ".env",
+      ".env.local",
+      ".env.production",
+      "id_rsa",
+      "id_ed25519",
+      "shadow",
+      "passwd",
+      "credentials",
+      "secrets.json",
+      "config.json"
+    ],
+    "blocked_extensions": [
+      ".pem",
+      ".key",
+      ".pfx",
+      ".p12"
+    ]
+  },
+  "shell_exec": {
+    "allowed_binaries": [
+      "ls",
+      "cat",
+      "grep",
+      "wc",
+      "head",
+      "tail",
+      "echo",
+      "pwd",
+      "whoami",
+      "date"
+    ],
+    "file_reading_binaries": [
+      "ls",
+      "cat",
+      "grep",
+      "wc",
+      "head",
+      "tail"
+    ],
+    "confine_paths_to_workspace": true
+  },
+  "http_fetch": {
+    "allowed_domains": [
+      "api.github.com",
+      "documentation.wazuh.com",
+      "cveawg.mitre.org"
+    ],
+    "allowed_schemes": [
+      "https"
+    ],
+    "block_private_ips": true,
+    "fail_closed_on_dns_error": true
+  },
+  "sql_query": {
+    "read_only": true,
+    "allow_cte": true,
+    "max_query_length": 1000
+  },
+  "audit": {
+    "redact_keys": [
+      "api_key",
+      "apikey",
+      "token",
+      "access_token",
+      "secret",
+      "password",
+      "passwd",
+      "authorization",
+      "cookie",
+      "private_key"
+    ],
+    "redact_query_params": [
+      "api_key",
+      "apikey",
+      "token",
+      "access_token",
+      "secret",
+      "key",
+      "k",
+      "password",
+      "sig",
+      "signature"
+    ]
+  }
+}
