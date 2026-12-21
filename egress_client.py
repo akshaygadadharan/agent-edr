@@ -11,8 +11,8 @@ from __future__ import annotations
 import http.client
 import socket
 import ssl
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
 from urllib.parse import urljoin, urlparse
 
 from policy_engine import PolicyEngine, _is_non_public_ip

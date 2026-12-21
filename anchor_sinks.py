@@ -11,7 +11,8 @@ import json
 import socket
 import ssl
 import urllib.request
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 AnchorSink = Callable[[dict[str, Any]], None]
 
@@ -55,7 +56,7 @@ def build_syslog_anchor_sink(
 
     def _send(anchor: dict[str, Any]) -> None:
         payload = json.dumps(anchor, sort_keys=True, separators=(",", ":"))
-        frame = f"<134>1 {anchor.get('timestamp_utc', '-')} agent-edr audit-anchor - - - {payload}\n".encode("utf-8")
+        frame = f"<134>1 {anchor.get('timestamp_utc', '-')} agent-edr audit-anchor - - - {payload}\n".encode()
         sock = socket_factory((host, port), timeout=timeout)
         try:
             if use_tls:
@@ -77,7 +78,7 @@ def build_composite_anchor_sink(*sinks: AnchorSink) -> AnchorSink:
         for sink in active:
             try:
                 sink(anchor)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - fan out to remaining sinks before raising
                 errors.append(exc)
         if errors:
             raise RuntimeError(f"{len(errors)} anchor sink(s) failed: {errors[0]}")

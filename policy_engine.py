@@ -16,11 +16,11 @@ import posixpath
 import re
 import shlex
 import socket
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import urlparse
-
 
 DNSResolver = Callable[[str], list[str]]
 
@@ -39,14 +39,14 @@ class PolicyDecision:
 
 _DANGEROUS_SHELL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("control_char_or_newline", re.compile(r"[\x00\r\n]")),
-    ("reverse_shell_dev_tcp", re.compile(r"/dev/(tcp|udp)/", re.I)),
-    ("netcat_exec", re.compile(r"\b(nc|ncat|netcat)\b.*(-e|-c|--exec)", re.I)),
-    ("pipe_to_shell", re.compile(r"\b(curl|wget)\b.*\|\s*(sh|bash|zsh|python3?)", re.I)),
-    ("destructive_rm", re.compile(r"\brm\s+-[a-zA-Z]*[rf][a-zA-Z]*\b", re.I)),
-    ("privilege_escalation", re.compile(r"\b(sudo|su|chmod\s+[0-7]*7[0-7]*|chown)\b", re.I)),
+    ("reverse_shell_dev_tcp", re.compile(r"/dev/(tcp|udp)/", re.IGNORECASE)),
+    ("netcat_exec", re.compile(r"\b(nc|ncat|netcat)\b.*(-e|-c|--exec)", re.IGNORECASE)),
+    ("pipe_to_shell", re.compile(r"\b(curl|wget)\b.*\|\s*(sh|bash|zsh|python3?)", re.IGNORECASE)),
+    ("destructive_rm", re.compile(r"\brm\s+-[a-zA-Z]*[rf][a-zA-Z]*\b", re.IGNORECASE)),
+    ("privilege_escalation", re.compile(r"\b(sudo|su|chmod\s+[0-7]*7[0-7]*|chown)\b", re.IGNORECASE)),
     ("command_chaining_or_pipe", re.compile(r"(;|&&|\|\||\||`|<\(|>\(|\$\(|\$\{)")),
     ("io_redirection", re.compile(r"(>>|>|<<|<)")),
-    ("base64_exfil", re.compile(r"\bbase64\b.*\|\s*(curl|wget|nc)", re.I)),
+    ("base64_exfil", re.compile(r"\bbase64\b.*\|\s*(curl|wget|nc)", re.IGNORECASE)),
 ]
 
 _ENV_OR_TILDE_EXPANSION_RE = re.compile(r"(^\~|\$[A-Za-z_][A-Za-z0-9_]*|\$\{)")
@@ -57,7 +57,7 @@ _DESTRUCTIVE_SQL_RE = re.compile(
     r"EXEC|EXECUTE|ATTACH|PRAGMA|INTO\s+OUTFILE|LOAD_FILE|"
     r"PG_READ_FILE|PG_WRITE_FILE|PG_SLEEP|SLEEP|BENCHMARK"
     r")\b",
-    re.I,
+    re.IGNORECASE,
 )
 
 # Flags for `grep` whose next token is a search pattern (not a file path).
@@ -460,17 +460,18 @@ class PolicyEngine:
                 matched_indicators=["url_embedded_credentials"],
             )
 
-        if cfg.get("block_private_ips", True):
-            if host in ("localhost", "metadata.google.internal") or _is_non_public_ip(host):
-                return PolicyDecision(
-                    allowed=False,
-                    severity="CRITICAL",
-                    reason=f"SSRF attempt to internal/metadata host '{host}' blocked.",
-                    rule_id="EDR-NET-001",
-                    owasp_llm="LLM06: Excessive Agency",
-                    mitre_atlas="AML.T0051",
-                    matched_indicators=[f"ssrf_host:{host}"],
-                )
+        if cfg.get("block_private_ips", True) and (
+            host in ("localhost", "metadata.google.internal") or _is_non_public_ip(host)
+        ):
+            return PolicyDecision(
+                allowed=False,
+                severity="CRITICAL",
+                reason=f"SSRF attempt to internal/metadata host '{host}' blocked.",
+                rule_id="EDR-NET-001",
+                owasp_llm="LLM06: Excessive Agency",
+                mitre_atlas="AML.T0051",
+                matched_indicators=[f"ssrf_host:{host}"],
+            )
 
         if parsed.scheme.lower() not in allowed_schemes:
             return PolicyDecision(
@@ -573,7 +574,7 @@ class PolicyEngine:
 
         if cfg.get("read_only", True):
             allow_cte = bool(cfg.get("allow_cte", True))
-            start_ok = bool(re.match(r"^(SELECT|WITH)\b" if allow_cte else r"^SELECT\b", structural, re.I))
+            start_ok = bool(re.match(r"^(SELECT|WITH)\b" if allow_cte else r"^SELECT\b", structural, re.IGNORECASE))
             if not start_ok or _DESTRUCTIVE_SQL_RE.search(structural):
                 return PolicyDecision(
                     allowed=False,

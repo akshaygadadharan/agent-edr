@@ -12,6 +12,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from typing import Self
 
 from agent_edr import AgentEDRProxy
 from anchor_sinks import (
@@ -264,7 +265,7 @@ class TestAgentEDR(unittest.TestCase):
             try:
                 path = "./workspace/.env" if idx % 2 == 0 else f"./workspace/file_{idx}.txt"
                 self.proxy.intercept_mcp_call(f"conc-{idx}", f"r-{idx}", "read_file", {"path": path})
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - capture worker thread failure
                 errors.append(exc)
 
         threads = [threading.Thread(target=worker, args=(i,)) for i in range(20)]
@@ -479,7 +480,7 @@ class TestAgentEDR(unittest.TestCase):
         captured_req: list[object] = []
 
         class _DummyResp:
-            def __enter__(self) -> _DummyResp:
+            def __enter__(self) -> Self:
                 return self
 
             def __exit__(self, *args: object) -> None:

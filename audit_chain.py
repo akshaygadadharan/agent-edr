@@ -16,9 +16,10 @@ import json
 import os
 import re
 import threading
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 GENESIS_HASH = "0" * 64
@@ -136,7 +137,7 @@ class TamperEvidentAuditLog:
             "seq": self._seq,
             "head_hash": self._last_hash,
             "alg": self._alg,
-            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "timestamp_utc": datetime.now(UTC).isoformat(),
         }
         anchor = dict(body)
         if self._hmac_key is not None:
@@ -190,7 +191,7 @@ class TamperEvidentAuditLog:
             sanitized_body = redact_sensitive(event_body, self._redact_keys, self._redact_query_params)
             payload = {
                 "seq": self._seq,
-                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                "timestamp_utc": datetime.now(UTC).isoformat(),
                 "alg": self._alg,
                 **sanitized_body,
             }

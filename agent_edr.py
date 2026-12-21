@@ -15,13 +15,13 @@ import json
 import os
 import threading
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from audit_chain import TamperEvidentAuditLog
 from policy_engine import DNSResolver, PolicyDecision, PolicyEngine
-
 
 ToolHandler = Callable[[dict[str, Any]], dict[str, Any]]
 

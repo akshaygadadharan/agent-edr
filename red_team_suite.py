@@ -95,7 +95,7 @@ def run_demo() -> None:
     proxy.intercept_mcp_call("sess-hijacked", "ks-2", "http_fetch", {"url": "http://169.254.169.254/latest/"})
     ks_res = proxy.intercept_mcp_call("sess-hijacked", "ks-3", "read_file", {"path": "./workspace/report.md"})
 
-    chain_ok, chain_count, chain_msg = verify_audit_chain(audit_log, hmac_key=EVAL_HMAC_KEY)
+    chain_ok, chain_count, _ = verify_audit_chain(audit_log, hmac_key=EVAL_HMAC_KEY)
     wrong_key_ok, _, wrong_key_msg = verify_audit_chain(audit_log, hmac_key="wrong-key")
 
     tampered_text = audit_log.read_text(encoding="utf-8").replace("BLOCKED", "ALLOWED", 1)
