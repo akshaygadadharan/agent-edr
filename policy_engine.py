@@ -79,7 +79,7 @@ def default_dns_resolver(hostname: str) -> list[str]:
     """Resolve hostname to IP strings; returns empty list if offline/unresolvable."""
     try:
         infos = socket.getaddrinfo(hostname, None)
-        return sorted({info[4][0] for info in infos})
+        return sorted({str(info[4][0]) for info in infos})
     except OSError:
         return []
 

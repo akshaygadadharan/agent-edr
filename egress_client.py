@@ -47,16 +47,15 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
         timeout: float,
         context: ssl.SSLContext | None = None,
     ) -> None:
-        super().__init__(host=sni_hostname, port=port, timeout=timeout, context=context)
+        ssl_ctx = context or ssl.create_default_context()
+        super().__init__(host=sni_hostname, port=port, timeout=timeout, context=ssl_ctx)
         self._pinned_ip = pinned_ip
         self._sni_hostname = sni_hostname
+        self._ssl_context = ssl_ctx
 
     def connect(self) -> None:
-        sock = socket.create_connection((self._pinned_ip, self.port), self.timeout, self.source_address)
-        if self._tunnel_host:
-            self.sock = sock
-            self._tunnel()
-        self.sock = self._context.wrap_socket(sock, server_hostname=self._sni_hostname)
+        sock = socket.create_connection((self._pinned_ip, self.port), self.timeout)
+        self.sock = self._ssl_context.wrap_socket(sock, server_hostname=self._sni_hostname)
 
 
 def default_connection_factory(
